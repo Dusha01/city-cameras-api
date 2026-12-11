@@ -1,0 +1,7 @@
+# Не показывать список файлов каталога
+Options -Indexes
+
+# Служебные и резервные файлы не отдаём
+<FilesMatch "\.(sql|log|env|ini|md|bak|sh)$">
+    Require all denied
+</FilesMatch>
