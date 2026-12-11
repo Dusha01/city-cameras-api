@@ -1,0 +1,64 @@
+services:
+
+  web:
+    build:
+      context: .
+      dockerfile: Docker/Dockerfile.prod
+      args:
+        # www-data в контейнере получает UID/GID хост-пользователя,
+        # чтобы Apache мог писать в src/static без chmod 777
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    container_name: rgr_1_web
+    volumes:
+      - ./src:/var/www/html
+      - ./Docker/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    container_name: rgr_1_db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      # База и отдельный пользователь с правами только на неё создаются при первом запуске
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db_data:/var/lib/mysql
+      # Все *.sql из db/ выполняются по алфавиту при ПЕРВОМ создании тома
+      - ./db:/docker-entrypoint-initdb.d:ro
+    ports:
+      # Порт MySQL доступен только с локальной машины
+      - "127.0.0.1:${DB_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: rgr_1_pma
+    environment:
+      PMA_HOST: db
+      # Без автологина: входим вручную под DB_USER или root
+    ports:
+      - "127.0.0.1:${PMA_PORT:-8081}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

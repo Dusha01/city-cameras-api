@@ -1,0 +1,11 @@
+# Секреты
+.env
+
+# Загруженные пользователями файлы
+src/static/*
+!src/static/.gitkeep
+
+# Логи и IDE
+*.log
+.idea/
+.vscode/

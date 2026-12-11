@@ -1,0 +1,23 @@
+# Собираем свой PHP-образ на основе официального
+FROM php:8.3-apache
+
+# UID/GID хост-пользователя (передаются из docker-compose)
+ARG UID=1000
+ARG GID=1000
+
+# Ставим драйвер PDO для MySQL (в базовом образе его нет)
+RUN docker-php-ext-install pdo_mysql
+
+# Включаем mod_rewrite и разрешаем .htaccess в корне сайта
+RUN a2enmod rewrite \
+    && sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
+
+# Не показываем версии Apache и PHP в заголовках
+RUN { echo 'ServerTokens Prod'; echo 'ServerSignature Off'; } > /etc/apache2/conf-available/security-hardening.conf \
+    && a2enconf security-hardening \
+    && echo 'expose_php = Off' > /usr/local/etc/php/conf.d/security.ini
+
+# www-data получает UID/GID хост-пользователя, чтобы не было проблем с правами на томах
+RUN groupmod -o -g ${GID} www-data && usermod -o -u ${UID} -g ${GID} www-data
+
+WORKDIR /var/www/html

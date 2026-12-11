@@ -1,0 +1,9 @@
+.env
+.git
+.gitignore
+db_data/
+docs/
+*.md
+*.log
+.idea/
+.vscode/
