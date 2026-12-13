@@ -22,7 +22,7 @@ try {
 
 Response::json([
     'name'      => 'City Cameras API',
-    'version'   => '0.1.0',
+    'version'   => '1.0.0',
     'status'    => $dbStatus === 'ok' ? 'ok' : 'degraded',
     'db'        => $dbStatus,
     'resources' => [

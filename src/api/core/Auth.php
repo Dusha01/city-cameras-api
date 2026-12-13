@@ -6,6 +6,8 @@ declare(strict_types=1);
  *
  * Данные сессии хранятся на сервере, а браузер получает только cookie с идентификатором.
  * В сессии лежат id, логин и роль пользователя, хеш пароля туда не попадает.
+ * При каждом запросе данные сессии сверяются с БД: если администратор изменил роль
+ * пользователя или удалил его, это действует сразу, а не после повторного входа.
  *
  * Примечание из ТЗ: сессии нарушают принцип stateless у REST. В идеале сервер выдаёт
  * JWT-токен, но для РГР используем сессии (переход на JWT остаётся задачей на будущее).
@@ -16,6 +18,12 @@ final class Auth
 
     /** Сессия истекает после 30 минут без запросов */
     private const IDLE_TIMEOUT = 1800;
+
+    /** Текущий пользователь, уже сверенный с БД в этом запросе */
+    private static ?array $current = null;
+
+    /** Был ли текущий пользователь уже определён в этом запросе */
+    private static bool $resolved = false;
 
     /** Запускает сессию с безопасными настройками (повторный вызов ничего не делает). */
     public static function start(): void
@@ -74,11 +82,10 @@ final class Auth
         session_regenerate_id(true);
 
         // Сохраняем только нужное, без password_hash
-        $_SESSION['user'] = [
-            'id'       => (int) $user['id'],
-            'username' => (string) $user['username'],
-            'role'     => (string) $user['role'],
-        ];
+        $_SESSION['user'] = self::sessionData($user);
+
+        self::$current  = $_SESSION['user'];
+        self::$resolved = true;
     }
 
     /** Выход: очищает данные сессии, удаляет сессию на сервере и cookie в браузере. */
@@ -99,22 +106,45 @@ final class Auth
         ]);
 
         session_destroy();
+
+        self::$current  = null;
+        self::$resolved = true;
     }
 
-    /** Текущий пользователь ['id' => ..., 'username' => ..., 'role' => ...] или null, если не вошёл. */
+    /**
+     * Текущий пользователь ['id' => ..., 'username' => ..., 'role' => ...] или null, если не вошёл.
+     * Данные сессии сверяются с БД один раз за запрос.
+     */
     public static function user(): ?array
     {
+        if (self::$resolved) {
+            return self::$current;
+        }
+        self::$resolved = true;
+
         // Нет cookie сессии и сессия не запущена: пользователь точно не входил,
         // и пустую сессию создавать не нужно
         if (session_status() !== PHP_SESSION_ACTIVE && !isset($_COOKIE[self::SESSION_NAME])) {
-            return null;
+            return self::$current = null;
         }
 
         self::start();
 
-        $user = $_SESSION['user'] ?? null;
+        $sessionUser = $_SESSION['user'] ?? null;
+        if (!is_array($sessionUser) || !isset($sessionUser['id'])) {
+            return self::$current = null;
+        }
 
-        return is_array($user) ? $user : null;
+        // Пользователя могли удалить или изменить ему роль: берём актуальные данные из БД
+        $fresh = (new User(db()))->readOne((int) $sessionUser['id']);
+        if ($fresh === null) {
+            unset($_SESSION['user']);
+            return self::$current = null;
+        }
+
+        $_SESSION['user'] = self::sessionData($fresh);
+
+        return self::$current = $_SESSION['user'];
     }
 
     public static function isLoggedIn(): bool
@@ -126,8 +156,6 @@ final class Auth
     {
         $user = self::user();
 
-        // Роль хранится в сессии с момента входа: если администратор изменит её
-        // пользователю позже, она обновится только при следующем входе.
         return $user !== null && $user['role'] === 'admin';
     }
 
@@ -153,5 +181,15 @@ final class Auth
         }
 
         return $user;
+    }
+
+    /** Только безопасные поля пользователя для хранения в сессии. */
+    private static function sessionData(array $user): array
+    {
+        return [
+            'id'       => (int) $user['id'],
+            'username' => (string) $user['username'],
+            'role'     => (string) $user['role'],
+        ];
     }
 }

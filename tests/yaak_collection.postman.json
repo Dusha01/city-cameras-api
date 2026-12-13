@@ -1,0 +1,1175 @@
+{
+  "info": {
+    "name": "City Cameras API (РГР 1)",
+    "description": "Коллекция всех запросов REST API «Сайт города: камеры наблюдения» для импорта в Yaak / Postman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Сервис",
+      "item": [
+        {
+          "name": "GET /api/ — Информация о сервисе и статус БД",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                ""
+              ]
+            },
+            "description": "Ожидаемый статус: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Аутентификация",
+      "item": [
+        {
+          "name": "GET /api/auth/check.php — Проверить сессию",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/auth/check.php",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "auth",
+                "check.php"
+              ]
+            },
+            "description": "Ожидаемый статус: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/auth/login.php — Вход (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/auth/login.php",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "auth",
+                "login.php"
+              ]
+            },
+            "description": "Создаёт сессию администратора (cookie CAMSESSID). Ожидаемый статус: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/auth/login.php — Вход (user)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/auth/login.php",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "auth",
+                "login.php"
+              ]
+            },
+            "description": "Создаёт сессию обычного пользователя для проверки 403. Ожидаемый статус: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"user\",\n  \"password\": \"user123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/auth/logout.php — Выход",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/auth/logout.php",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "auth",
+                "logout.php"
+              ]
+            },
+            "description": "Завершает сессию. Ожидаемый статус: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Камеры",
+      "item": [
+        {
+          "name": "GET /api/camera/ — Список камер (страница 1)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/camera/?page=1&per_page=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "camera",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Публичный список с пагинацией. Админу видны и служебные (is_public=0). Ожидаемый статус: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/camera/ — Поиск, фильтры и сортировка",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/camera/?page=1&per_page=10&search=Ленина&district_id=1&category_id=1&status=active&sort=title&order=asc",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "camera",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": "Ленина"
+                },
+                {
+                  "key": "district_id",
+                  "value": "1"
+                },
+                {
+                  "key": "category_id",
+                  "value": "1"
+                },
+                {
+                  "key": "status",
+                  "value": "active"
+                },
+                {
+                  "key": "sort",
+                  "value": "title"
+                },
+                {
+                  "key": "order",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Поиск по title/address + фильтры по району, категории, статусу + сортировка. Ожидаемый статус: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/camera/item.php?id=1 — Одна публичная камера",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/camera/item.php?id=1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "camera",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Камера с районом и массивом категорий. Ожидаемый статус: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/camera/item.php?id=15 — Служебная камера (is_public=0)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/camera/item.php?id=15",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "camera",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "15"
+                }
+              ]
+            },
+            "description": "Гостю и user вернёт 404, админу — 200."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/camera/ — Создать камеру (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/camera/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "camera",
+                ""
+              ]
+            },
+            "description": "Только admin. Ожидаемый статус: 201 + заголовок Location. Подставь полученный id в PUT и DELETE.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Перекрёсток Ленина и Шеронова\",\n  \"address\": \"ул. Ленина, пересечение с ул. Шеронова\",\n  \"latitude\": 48.4801,\n  \"longitude\": 135.0802,\n  \"district_id\": 1,\n  \"status\": \"active\",\n  \"camera_type\": \"bullet\",\n  \"resolution\": \"1920x1080\",\n  \"installed_at\": \"2025-05-10\",\n  \"is_public\": true,\n  \"stream_url\": \"https://example.com/stream/1\",\n  \"description\": \"Обзорная камера на перекрёстке\",\n  \"category_ids\": [\n    1,\n    5\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/camera/item.php?id=23 — Обновить камеру (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/camera/item.php?id=23",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "camera",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "23"
+                }
+              ]
+            },
+            "description": "Полное обновление (admin). Замени id=23 на id созданной камеры. Ожидаемый статус: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Перекрёсток Ленина и Шеронова (обновлено)\",\n  \"address\": \"ул. Ленина, 40\",\n  \"latitude\": 48.4805,\n  \"longitude\": 135.0809,\n  \"district_id\": 1,\n  \"status\": \"maintenance\",\n  \"camera_type\": \"ptz\",\n  \"resolution\": \"2560x1440\",\n  \"installed_at\": \"2025-05-10\",\n  \"is_public\": true,\n  \"stream_url\": \"https://example.com/stream/1-hd\",\n  \"description\": \"Обновлённое описание камеры\",\n  \"category_ids\": [\n    1,\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/camera/item.php?id=23 — Удалить камеру (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/camera/item.php?id=23",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "camera",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "23"
+                }
+              ]
+            },
+            "description": "Удаление камеры (admin). Замени id=23 на id созданной камеры. Ожидаемый статус: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Категории",
+      "item": [
+        {
+          "name": "GET /api/category/ — Список категорий",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/category/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "category",
+                ""
+              ]
+            },
+            "description": "Ожидаемый статус: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/category/item.php?id=1 — Категория по ID и её камеры",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/category/item.php?id=1&page=1&per_page=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "category",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Ожидаемый статус: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/category/item.php?slug=parking — Категория по slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/category/item.php?slug=parking&page=1&per_page=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "category",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "slug",
+                  "value": "parking"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Ожидаемый статус: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/category/ — Создать категорию (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/category/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "category",
+                ""
+              ]
+            },
+            "description": "Только admin. Ожидаемый статус: 201 (повторный запрос — 409).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Набережная\",\n  \"slug\": \"embankment\",\n  \"description\": \"Камеры вдоль набережной Амура\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/category/item.php?id=9 — Обновить категорию (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/category/item.php?id=9",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "category",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "9"
+                }
+              ]
+            },
+            "description": "Только admin. Замени id=9 на id созданной категории. Ожидаемый статус: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Набережная Амура\",\n  \"slug\": \"amur-embankment\",\n  \"description\": \"Обновлённое описание категории\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/category/item.php?id=9 — Удалить категорию (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/category/item.php?id=9",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "category",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "9"
+                }
+              ]
+            },
+            "description": "Только admin. Замени id=9 на id созданной категории. Ожидаемый статус: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Районы",
+      "item": [
+        {
+          "name": "GET /api/district/ — Список районов",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/district/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "district",
+                ""
+              ]
+            },
+            "description": "Ожидаемый статус: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/district/item.php?id=1 — Район и его камеры",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/district/item.php?id=1&page=1&per_page=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "district",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Ожидаемый статус: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/district/ — Создать район (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/district/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "district",
+                ""
+              ]
+            },
+            "description": "Только admin. Ожидаемый статус: 201 (повторный запрос — 409).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Тестовый район\",\n  \"description\": \"Описание нового района\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/district/item.php?id=6 — Обновить район (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/district/item.php?id=6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "district",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "6"
+                }
+              ]
+            },
+            "description": "Только admin. Замени id=6 на id созданного района. Ожидаемый статус: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Тестовый район (обновлён)\",\n  \"description\": \"Обновлённое описание района\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/district/item.php?id=6 — Удалить район (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/district/item.php?id=6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "district",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "6"
+                }
+              ]
+            },
+            "description": "Только admin. Замени id=6 на id созданного района без камер. Ожидаемый статус: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Пользователи",
+      "item": [
+        {
+          "name": "POST /api/user/ — Регистрация нового пользователя",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/user/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "user",
+                ""
+              ]
+            },
+            "description": "Доступно всем, роль всегда user. Ожидаемый статус: 201 (повторный запрос — 409).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/user/ — Список пользователей (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/user/?page=1&per_page=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "user",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Только admin, без password_hash. Ожидаемый статус: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/user/item.php?id=2 — Один пользователь (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/user/item.php?id=2",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "user",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "Только admin. Ожидаемый статус: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/user/item.php?id=3 — Сменить роль (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/user/item.php?id=3",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "user",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "3"
+                }
+              ]
+            },
+            "description": "Только admin. Замени id=3 на id зарегистрированного пользователя. Ожидаемый статус: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/user/item.php?id=3 — Удалить пользователя (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/user/item.php?id=3",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "user",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "3"
+                }
+              ]
+            },
+            "description": "Только admin. Замени id=3 на id зарегистрированного пользователя. Ожидаемый статус: 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Негативные кейсы (ошибки)",
+      "item": [
+        {
+          "name": "400 — Несуществующий district_id",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/camera/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "camera",
+                ""
+              ]
+            },
+            "description": "Под admin: проверка FK до записи. Ожидаемый статус: 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Тест\",\n  \"address\": \"ул. Тестовая, 1\",\n  \"district_id\": 999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "404 — Несуществующая камера (id=99999)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/camera/item.php?id=99999",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "camera",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "99999"
+                }
+              ]
+            },
+            "description": "Ожидаемый статус: 404."
+          },
+          "response": []
+        },
+        {
+          "name": "405 — Неподдерживаемый метод DELETE /api/camera/",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/camera/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "camera",
+                ""
+              ]
+            },
+            "description": "Ожидаемый статус: 405 + заголовок Allow: GET, POST."
+          },
+          "response": []
+        },
+        {
+          "name": "409 — Удаление района с камерами (id=1)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/district/item.php?id=1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "district",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Под admin: у района 1 есть камеры. Ожидаемый статус: 409."
+          },
+          "response": []
+        },
+        {
+          "name": "409 — Самоудаление админа (id=1)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/user/item.php?id=1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "user",
+                "item.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Под admin: нельзя удалить собственную учётку. Ожидаемый статус: 409."
+          },
+          "response": []
+        },
+        {
+          "name": "415 — Неверный Content-Type (text/plain)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/camera/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "camera",
+                ""
+              ]
+            },
+            "description": "Под admin: сервер принимает только application/json. Ожидаемый статус: 415.",
+            "body": {
+              "mode": "raw",
+              "raw": "title=test",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "429 — Перебор пароля (отправить 6 раз)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/auth/login.php",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "auth",
+                "login.php"
+              ]
+            },
+            "description": "Первые 5 раз вернёт 401, на 6-й — 429 с заголовком Retry-After.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"throttle_test\",\n  \"password\": \"wrong_password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

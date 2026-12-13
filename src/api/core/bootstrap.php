@@ -21,6 +21,7 @@ require_once __DIR__ . '/Response.php';
 require_once __DIR__ . '/Request.php';
 require_once __DIR__ . '/Validator.php';
 require_once __DIR__ . '/Auth.php';
+require_once __DIR__ . '/Pagination.php';
 
 // --- Заголовки ответа -------------------------------------------------------------------
 header('Content-Type: application/json; charset=UTF-8');
@@ -99,18 +100,65 @@ function db(): PDO
     return $pdo;
 }
 
-// --- Автозагрузка моделей ---------------------------------------------------------------
+/** Код ошибки MySQL из PDOException (например, 1062) или null. */
+function mysqlErrorCode(Throwable $e): ?int
+{
+    if (!$e instanceof PDOException || !isset($e->errorInfo[1])) {
+        return null;
+    }
 
-// new Camera(db()) сам подключит файл api/objects/Camera.php, include вручную не нужен
+    return (int) $e->errorInfo[1];
+}
+
+/** Нарушение уникального ключа (1062 Duplicate entry): повтор названия, slug, логина. */
+function isDuplicateKeyError(Throwable $e): bool
+{
+    return mysqlErrorCode($e) === 1062;
+}
+
+/** Нарушение внешнего ключа: 1451 (есть зависимые записи) или 1452 (нет связанной записи). */
+function isForeignKeyError(Throwable $e): bool
+{
+    return in_array(mysqlErrorCode($e), [1451, 1452], true);
+}
+
+// --- Адреса API -------------------------------------------------------------------------
+
+/**
+ * Адрес относительно корня API, например apiUrl('camera/item.php?id=5') даст /api/camera/item.php?id=5.
+ * Корень API вычисляется по расположению файлов, поэтому работает и в подкаталоге сайта.
+ */
+function apiUrl(string $path = ''): string
+{
+    static $base = null;
+
+    if ($base === null) {
+        $apiDir  = realpath(dirname(__DIR__));
+        $docRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+        $base    = ($apiDir !== false && $docRoot !== false && str_starts_with($apiDir, $docRoot))
+            ? rtrim(str_replace('\\', '/', substr($apiDir, strlen($docRoot))), '/')
+            : '/api';
+    }
+
+    return $base . '/' . ltrim($path, '/');
+}
+
+// --- Автозагрузка классов ---------------------------------------------------------------
+
+// new Camera(db()) сам подключит файл api/objects/Camera.php, include вручную не нужен.
+// Вспомогательные классы ядра (CameraInput, LoginThrottle) ищутся в api/core.
 spl_autoload_register(static function (string $class): void {
     // Только буквы в имени класса: так нельзя подставить путь вроде ../../файл
     if (preg_match('/^[A-Za-z]+$/', $class) !== 1) {
         return;
     }
 
-    $file = __DIR__ . '/../objects/' . $class . '.php';
+    foreach (['/../objects/', '/'] as $dir) {
+        $file = __DIR__ . $dir . $class . '.php';
 
-    if (is_file($file)) {
-        require_once $file;
+        if (is_file($file)) {
+            require_once $file;
+            return;
+        }
     }
 });

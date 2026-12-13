@@ -2,16 +2,37 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../core/bootstrap.php';
+require_once __DIR__ . '/../core/DictionaryHelpers.php';
 
-// Коллекция районов: GET — список, POST — создание
+// Коллекция: GET — список с числом камер (доступен всем), POST — создание (администратор)
 switch (Request::method()) {
     case 'GET':
-        // TODO (фаза 6): список районов; доступен всем
-        Response::error('Not implemented', 501);
+        Response::json(['records' => (new District(db()))->read(Auth::isAdmin())]);
 
     case 'POST':
-        // TODO (фаза 6): создание района, только администратор; 409 при повторе name
-        Response::error('Not implemented', 501);
+        Auth::requireAdmin();
+        $model = new District(db());
+        $data  = districtInput();
+
+        $errors = districtConflicts($model, $data);
+        if ($errors !== []) {
+            Response::error('Район с таким названием уже существует', 409, $errors);
+        }
+
+        try {
+            $id = $model->create($data);
+        } catch (PDOException $e) {
+            // Параллельный запрос успел занять то же значение: уникальный ключ БД
+            if (!isDuplicateKeyError($e)) {
+                throw $e;
+            }
+            Response::error('Район с таким названием уже существует', 409);
+        }
+
+        Response::created(
+            ['message' => 'Район создан', 'record' => $model->readOne($id)],
+            apiUrl('district/item.php?id=' . $id)
+        );
 
     default:
         Response::methodNotAllowed(['GET', 'POST']);

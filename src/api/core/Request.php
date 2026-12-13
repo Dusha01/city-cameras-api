@@ -12,6 +12,9 @@ final class Request
     /** Максимальный размер тела запроса, 1 МБ (для API камер этого более чем достаточно) */
     private const MAX_BODY_BYTES = 1024 * 1024;
 
+    /** Наибольший допустимый номер страницы (защита от переполнения OFFSET) */
+    private const MAX_PAGE = 100000;
+
     /** Разобранное тело запроса (php://input можно прочитать один раз, поэтому кешируем) */
     private static ?array $json = null;
 
@@ -114,6 +117,23 @@ final class Request
         return $value;
     }
 
+    /**
+     * Значение параметра из заданного списка (например, status=active).
+     * Параметра нет: null. Значение не из списка: ответ 400.
+     *
+     * @param string[] $allowed
+     */
+    public static function queryEnum(string $name, array $allowed): ?string
+    {
+        $value = self::queryString($name);
+
+        if ($value !== null && !in_array($value, $allowed, true)) {
+            Response::error("Параметр «{$name}» допускает значения: " . implode(', ', $allowed), 400);
+        }
+
+        return $value;
+    }
+
     /** Идентификатор ресурса из ?id=. Обязателен: нет или неверный id даёт ответ 400. */
     public static function id(): int
     {
@@ -126,9 +146,33 @@ final class Request
         return $id;
     }
 
-    /** Номер страницы из ?page= (по умолчанию 1). Нуль, минус или текст дают ответ 400. */
+    /** Номер страницы из ?page= (по умолчанию 1). Нуль, минус, текст или слишком большое число дают 400. */
     public static function page(): int
     {
-        return self::queryInt('page', 1);
+        $page = self::queryInt('page', 1);
+
+        if ($page > self::MAX_PAGE) {
+            Response::error('Параметр «page» не больше ' . self::MAX_PAGE, 400);
+        }
+
+        return $page;
+    }
+
+    /** Размер страницы из ?per_page= (по умолчанию 10, не больше $max). */
+    public static function perPage(int $default = 10, int $max = 50): int
+    {
+        $perPage = self::queryInt('per_page', $default);
+
+        if ($perPage > $max) {
+            Response::error("Параметр «per_page» не больше {$max}", 400);
+        }
+
+        return $perPage;
+    }
+
+    /** IP-адрес клиента. Заголовку X-Forwarded-For не доверяем: его легко подделать. */
+    public static function clientIp(): string
+    {
+        return (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
     }
 }
