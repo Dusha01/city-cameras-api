@@ -537,6 +537,14 @@ find src -name '*.php' -print0 | xargs -0 -n1 php -l
 
 **GitHub Actions.** Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) запускается на push и pull request в `main`. Compose читает [`.env.test`](.env.test) (`--env-file`), собирает образ `web`, поднимает сервисы `web` и `db` и выполняет проверку синтаксиса PHP (`php -l`) и `tests/api.sh`. Локальный `.env` в этом запуске не используется.
 
+Если тесты прошли, образ `city-cameras-api-web:latest` (в нём уже лежит код из `src/`) сохраняется артефактом `city-cameras-web` на 14 дней. Скачанный архив — это zip с файлом `city-cameras-web.tar.gz`:
+
+```bash
+gzip -dc city-cameras-web.tar.gz | docker load
+```
+
+База по-прежнему берётся из `docker-compose.yml` (`mysql:8.4`), в этот архив она не входит. При обычном `docker compose up` каталог `src/` монтируется поверх кода в образе.
+
 **Проверочные SQL-запросы** к схеме и данным: `db/tests/03_test_queries.sql`.
 
 **Postman / Yaak.** Коллекция `tests/yaak_collection.postman.json` (формат Postman Collection v2.1) содержит все запросы API, включая запросы с ошибками. Импортируйте её в Postman или Yaak; адрес по умолчанию — http://localhost:8080/api. Вход сохраняет cookie сессии, поэтому защищённые запросы после него выполняются от имени вошедшего пользователя.

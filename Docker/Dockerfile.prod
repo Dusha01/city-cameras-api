@@ -20,4 +20,11 @@ RUN { echo 'ServerTokens Prod'; echo 'ServerSignature Off'; } > /etc/apache2/con
 # www-data получает UID/GID хост-пользователя, чтобы не было проблем с правами на томах
 RUN groupmod -o -g ${GID} www-data && usermod -o -u ${UID} -g ${GID} www-data
 
+# Код и настройки PHP попадают в образ. В docker compose каталог src
+# по-прежнему монтируется поверх /var/www/html, поэтому локальная правка
+# файлов не требует пересборки.
+COPY Docker/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
+COPY src/ /var/www/html/
+RUN chown -R www-data:www-data /var/www/html
+
 WORKDIR /var/www/html

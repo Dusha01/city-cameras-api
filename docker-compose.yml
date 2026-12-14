@@ -1,6 +1,7 @@
 services:
 
   web:
+    image: city-cameras-api-web:latest
     build:
       context: .
       dockerfile: Docker/Dockerfile.prod

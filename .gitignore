@@ -7,5 +7,6 @@ src/static/*
 
 # Логи и IDE
 *.log
+*.tar.gz
 .idea/
 .vscode/

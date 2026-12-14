@@ -50,6 +50,19 @@ jobs:
       - name: Run API tests
         run: bash tests/api.sh http://127.0.0.1:8080/api
 
+      - name: Pack web image
+        if: success()
+        run: docker save city-cameras-api-web:latest | gzip -c > city-cameras-web.tar.gz
+
+      - name: Upload web image
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: city-cameras-web
+          path: city-cameras-web.tar.gz
+          retention-days: 14
+          if-no-files-found: error
+
       - name: Container logs
         if: failure()
         run: |
