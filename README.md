@@ -100,7 +100,8 @@ city-cameras-api/
 │   ├── api.sh                 # автотесты API через curl
 │   └── yaak_collection.postman.json   # коллекция запросов для Postman / Yaak
 ├── docker-compose.yml
-├── .env.example               # шаблон переменных окружения без секретов
+├── .env.example               # шаблон локального .env без секретов
+├── .env.test                  # окружение CI: другие пароли, чем в локальном .env
 └── README.md
 ```
 
@@ -404,7 +405,7 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Переменные в `.env`: `HOST_UID`, `HOST_GID`, `WEB_PORT`, `PMA_PORT`, `DB_PORT`, `MYSQL_ROOT_PASSWORD`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`. Файл `.env` не попадает в git.
+Переменные в `.env`: `HOST_UID`, `HOST_GID`, `WEB_PORT`, `PMA_PORT`, `DB_PORT`, `MYSQL_ROOT_PASSWORD`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`. Файл `.env` не попадает в git. Для CI используется отдельный [`.env.test`](.env.test): те же переменные, но другие пароли.
 
 | Сервис | Контейнер | Адрес |
 |--------|-----------|-------|
@@ -533,6 +534,8 @@ docker compose exec web sh -c 'find /var/www/html -name "*.php" -print0 | xargs 
 # без Docker
 find src -name '*.php' -print0 | xargs -0 -n1 php -l
 ```
+
+**GitHub Actions.** Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) запускается на push и pull request в `main`. Compose читает [`.env.test`](.env.test) (`--env-file`), собирает образ `web`, поднимает сервисы `web` и `db` и выполняет проверку синтаксиса PHP (`php -l`) и `tests/api.sh`. Локальный `.env` в этом запуске не используется.
 
 **Проверочные SQL-запросы** к схеме и данным: `db/tests/03_test_queries.sql`.
 

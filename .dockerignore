@@ -1,4 +1,5 @@
 .env
+.env.test
 .git
 .gitignore
 db_data/
