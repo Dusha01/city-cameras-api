@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - name: build container web
         run: docker compose --env-file .env.test build web
@@ -40,8 +42,14 @@ jobs:
 
       - name: Container logs
         if: failure()
-        run: docker compose --env-file .env.test logs web db
+        run: |
+          if [ -f .env.test ]; then
+            docker compose --env-file .env.test logs web db
+          fi
 
       - name: Stop containers
         if: always()
-        run: docker compose --env-file .env.test down -v
+        run: |
+          if [ -f .env.test ]; then
+            docker compose --env-file .env.test down -v
+          fi
