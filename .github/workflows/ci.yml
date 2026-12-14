@@ -11,9 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # actions/checkout инициализирует репозиторий как SHA-1 и не умеет
+          # говорить с SHA-256 remote (mismatched algorithms).
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)
+          git -c "http.extraheader=AUTHORIZATION: basic ${auth}" \
+            fetch --no-tags --prune --no-recurse-submodules --depth=1 \
+            origin "${GITHUB_REF}"
+          git checkout --force FETCH_HEAD
 
       - name: build container web
         run: docker compose --env-file .env.test build web
